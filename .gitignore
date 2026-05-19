@@ -1,0 +1,13 @@
+# Instances contain site-specific content — not committed by default.
+# Contributors: add your examples to examples/ instead.
+instances/*
+!instances/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
