@@ -7,135 +7,101 @@
 
 ## O que este módulo é, de forma precisa
 
-Uma convenção de dois arquivos que vive dentro de um projeto WordPress:
+Uma convenção de arquivos que vive dentro de um projeto WordPress:
 
 ```
 <qualquer-projeto>/
-└── .gutenlab/
-    └── content-schema/
-        ├── FORMAT.md          ← especificação do formato (não editar)
-        ├── SKILLS.md          ← descrição das operações (não editar)
-        ├── schema/
-        │   └── <layout>.md    ← template reutilizável por layout
-        └── instances/
-            └── <site>-<page>.md  ← conteúdo atual de uma página específica
+├── docs/
+│   ├── FORMAT.md    ← especificação do formato (não editar)
+│   └── SKILLS.md    ← descrição das operações (não editar)
+├── schema/
+│   └── <layout>.md  ← template reutilizável por layout
+└── instances/
+    └── <site>-<pagina>.md  ← conteúdo atual de uma página específica
 ```
 
 O assistente de código não precisa conhecer este módulo de antemão.
 Ele só precisa receber os arquivos certos no momento certo.
 
+**Regra fundamental:** sempre inclua `FORMAT.md` e `SKILLS.md` no contexto antes de qualquer operação. São os documentos que ensinam o protocolo ao assistente — sem eles, ele vai inventar um formato próprio.
+
 ---
 
 ## Os três casos de uso
 
-### Caso 1 — Exportar o conteúdo de uma página para revisar com outro assistente
+### Caso 1 — Exportar o conteúdo de uma página para revisar
 
-**Quando usar:** você quer melhorar a copy de uma página existente com ajuda externa.
+**Quando usar:** você quer melhorar a copy de uma página existente com ajuda de IA.
 
-**O que você faz:**
+Peça ao seu assistente de código:
 
 ```
-Peça ao assistente de código:
-"Leia FORMAT.md e SKILLS.md em .gutenlab/content-schema/.
- Depois exporte o conteúdo da página [ID ou slug] como Content Schema
- seguindo o formato especificado."
+"Leia docs/FORMAT.md e docs/SKILLS.md.
+ Exporte o conteúdo da página [ID ou slug] como Content Schema."
 ```
 
-**O que o assistente vai fazer:**
-1. Ler `FORMAT.md` para entender o formato
-2. Ler `SKILLS.md` para entender a skill `export-content-schema`
-3. Ler o `post_content` da página via WP-CLI
-4. Verificar se existe um schema para o layout em `schema/`
-5. Gerar `instances/<site>-<page>.md` com os slots preenchidos
-6. Se o schema não existir para o layout, gerar também `schema/<layout>.md`
-
-**O que você recebe:**
-Um arquivo `instances/<site>-<page>.md` que você pode levar para qualquer outro assistente.
+Resultado: `instances/<site>-<pagina>.md` pronto para levar a qualquer assistente.
 
 ---
 
-### Caso 2 — Gerar nova copy para uma página com briefing do negócio
+### Caso 2 — Gerar nova copy com briefing do negócio
 
-**Quando usar:** você tem um schema de layout pronto e quer gerar copy para um negócio específico.
+**Quando usar:** você tem um schema de layout e quer gerar copy para um negócio específico.
 
-**O que você faz no assistente externo (Claude.ai, ChatGPT, qualquer LLM):**
+No assistente externo (Claude.ai, ChatGPT, qualquer LLM), cole o conteúdo de `schema/<layout>.md` e diga:
 
 ```
-Cole o conteúdo de schema/<layout>.md e diga:
+Este é um Content Schema para uma landing page WordPress.
+Os {{slots}} estão vazios. Preencha-os com base neste briefing:
 
-"Este é um Content Schema para uma landing page WordPress.
- Os {{slots}} estão vazios. Preencha-os com base neste briefing:
+Negócio: [descreva o negócio]
+Produto: [o que está sendo oferecido]
+Público: [quem é o cliente ideal]
+Tom: [formal / conversacional / técnico / inspiracional]
+Diferenciais: [o que torna este produto único]
 
- Negócio: [descreva o negócio]
- Produto: [o que está sendo oferecido]
- Público: [quem é o cliente ideal]
- Tom: [formal/informal/técnico/inspiracional/etc]
- Diferenciais: [o que torna este produto único]
-
- Antes de devolver, verifique os max_chars de cada slot
- e reporte violações."
+Verifique os max_chars de cada slot antes de devolver
+e reporte violações.
 ```
-
-**O que você recebe:**
-O schema preenchido — uma instância nova, pronta para ser aplicada.
 
 ---
 
-### Caso 3 — Aplicar uma instância preenchida de volta na página
+### Caso 3 — Aplicar uma instância preenchida na página
 
-**Quando usar:** você tem uma instância revisada/gerada e quer publicá-la no WordPress.
+**Quando usar:** você tem uma instância revisada e quer publicá-la no WordPress.
 
-**O que você faz:**
+Peça ao seu assistente de código:
 
 ```
-Peça ao assistente de código:
-"Leia FORMAT.md e SKILLS.md em .gutenlab/content-schema/.
- Aplique o conteúdo de instances/<site>-<page>.md na página [ID]
- seguindo a skill apply-content."
+"Leia docs/FORMAT.md e docs/SKILLS.md.
+ Aplique o conteúdo de instances/<site>-<pagina>.md na página [ID]."
 ```
-
-**O que o assistente vai fazer:**
-1. Ler `FORMAT.md` e `SKILLS.md`
-2. Parsear a instância slot a slot
-3. Carregar o `post_content` atual da página
-4. Substituir o texto dos slots na estrutura de blocos existente
-5. Validar os constraints do frontmatter
-6. Aplicar via WP-CLI e tirar screenshot
 
 ---
 
 ## Como usar em um novo projeto (tema diferente)
 
-### Passo 1 — Copiar o módulo
+### Passo 1 — Copiar os arquivos base
 
-O módulo inteiro fica em `.gutenlab/content-schema/`. Copie a pasta para o novo projeto:
-
-```
-cp -r /Studio/<projeto-origem>/.gutenlab/content-schema \
-      /Studio/<novo-projeto>/.gutenlab/content-schema
+```bash
+cp docs/FORMAT.md  /seu-novo-projeto/docs/
+cp docs/SKILLS.md  /seu-novo-projeto/docs/
 ```
 
-Os arquivos `FORMAT.md`, `README.md` e `SKILLS.md` são imutáveis — vão junto sem alteração.
-A pasta `schema/` vai junto se o novo projeto usar o mesmo layout.
+Os schemas em `schema/` vão junto se o novo projeto usar o mesmo layout.
 A pasta `instances/` começa vazia no novo projeto.
 
-### Passo 2 — Gerar o schema do novo layout (se for diferente)
+### Passo 2 — Gerar o schema do novo layout
 
-Se o novo tema usa um layout diferente (página institucional, blog com sidebar, loja), peça:
+Se o novo tema usa um layout diferente, peça:
 
 ```
-"Leia FORMAT.md em .gutenlab/content-schema/.
+"Leia docs/FORMAT.md.
  Analise o post_content da página [ID] e crie um schema
  para o layout desta página em schema/<nome-do-layout>.md."
 ```
 
-O assistente vai:
-- Identificar as seções e seus papéis
-- Mapear cada campo de texto como slot tipado
-- Definir os constraints (max_chars, count, style) com base no conteúdo existente
-- Salvar o schema em `schema/<nome-do-layout>.md`
-
-Você revisa, ajusta se necessário, e o schema fica pronto para reutilizar.
+O assistente vai identificar as seções, mapear cada campo de texto como slot tipado, e definir os constraints com base no conteúdo existente. Você revisa e ajusta — o schema fica pronto para reutilizar.
 
 ### Passo 3 — Usar normalmente
 
@@ -145,59 +111,51 @@ A partir daí, os três casos de uso acima funcionam para o novo projeto.
 
 ## Portabilidade por ambiente
 
-### Studio Code (hoje)
+### Studio Code
 
-Funciona nativamente. O Studio Code tem acesso ao sistema de arquivos, ao WP-CLI
-e ao contexto do projeto. Basta referenciar os arquivos do módulo nos pedidos.
+Funciona nativamente. WP-CLI é nativo, o assistente tem acesso ao sistema de arquivos e ao contexto do projeto.
 
-**Pedido tipo:**
 ```
-"Leia .gutenlab/content-schema/FORMAT.md e SKILLS.md,
+"Leia docs/FORMAT.md e docs/SKILLS.md,
  depois exporte a página [X] como Content Schema."
 ```
 
 ### Cursor AI
 
-Cursor lê arquivos do projeto diretamente. Abra os arquivos do módulo no contexto
-(@ mention no chat) antes de fazer o pedido.
+Cursor lê arquivos do projeto via `@mention` no chat.
 
-**Pedido tipo:**
 ```
-@.gutenlab/content-schema/FORMAT.md
-@.gutenlab/content-schema/SKILLS.md
+@docs/FORMAT.md
+@docs/SKILLS.md
 
-Exporte o conteúdo da página [X] como Content Schema.
-O projeto é um WordPress local em [caminho].
-Use WP-CLI: wp --path=[caminho/wp] post get [ID] --field=post_content
+Exporte o post_content da página ID 5 como Content Schema.
+WP-CLI: wp --path=C:/Users/.../meu-site post get 5 --field=post_content
 ```
 
 ### Claude Code
 
-Funciona como o Cursor — lê o sistema de arquivos diretamente.
+Acesso nativo ao sistema de arquivos. Instrua a ler os dois arquivos antes de qualquer operação.
 
-**Pedido tipo:**
 ```
 Leia os arquivos:
-- .gutenlab/content-schema/FORMAT.md
-- .gutenlab/content-schema/SKILLS.md
+- docs/FORMAT.md
+- docs/SKILLS.md
 
-Depois exporte o conteúdo da página [ID] do WordPress em [caminho]
-como Content Schema seguindo o formato especificado.
+Depois exporte o conteúdo da página [ID] do WordPress em [caminho].
 ```
 
-### Assistente externo sem acesso ao projeto (Claude.ai, ChatGPT)
+### Claude.ai / ChatGPT (sem acesso ao projeto)
 
-Para exportação: você precisa rodar o WP-CLI manualmente e colar o output.
+Você faz a ponte manualmente:
 
 ```bash
-# Pegar o post_content
+# Pegar o conteúdo da página
 wp --path=/caminho/do/wp post get 5 --field=post_content
 ```
 
-Cole o output junto com o conteúdo de `FORMAT.md` e peça ao assistente para
-gerar a instância.
+Cole o output junto com o conteúdo de `FORMAT.md` e peça a exportação.
 
-Para aplicação: o assistente gera o `post_content` final, você aplica:
+Para aplicar, o assistente gera o `post_content` final e você roda:
 
 ```bash
 wp --path=/caminho/do/wp post update 5 --post_content="[conteúdo gerado]"
@@ -205,53 +163,24 @@ wp --path=/caminho/do/wp post update 5 --post_content="[conteúdo gerado]"
 
 ---
 
-## O que o assistente precisa receber, sempre
+## Resumo por ambiente
 
-Independente do ambiente, a skill só funciona se o assistente receber:
-
-| Para exportar | Para aplicar |
-|--------------|-------------|
-| `FORMAT.md` | `FORMAT.md` |
-| `SKILLS.md` | `SKILLS.md` |
-| `post_content` da página (via WP-CLI ou colado) | Instância preenchida |
-| Schema do layout (se existir) | Schema do layout (para validar) |
-| — | `post_content` atual (para preservar estrutura de blocos) |
-
-**Regra prática:** sempre inclua `FORMAT.md` e `SKILLS.md` no contexto.
-São os documentos que ensinam o assistente o protocolo — sem eles,
-o assistente vai inventar um formato próprio e a interoperabilidade se perde.
+| Ambiente | Acesso ao projeto | WP-CLI | Esforço |
+|----------|-------------------|--------|---------|
+| Studio Code | Nativo | Nativo | Mínimo |
+| Cursor AI | Via @mention | Manual (caminho) | Baixo |
+| Claude Code | Nativo | Manual (caminho) | Baixo |
+| Claude.ai / ChatGPT | Nenhum | Manual (terminal) | Médio |
 
 ---
 
-## Limitações atuais (honestas)
+## Limitações atuais
 
-**A skill `apply-content` é a mais delicada.**
-Substituir texto em blocos WP sem quebrar a estrutura exige precisão.
-O assistente precisa entender que o `post_content` do WP é HTML comentado
-(`<!-- wp:heading -->...<!-- /wp:heading -->`) e que o texto está em dois
-lugares: no atributo JSON do bloco E no HTML renderizado. Ambos precisam
-bater. Se o assistente atualizar só um dos dois, o bloco fica inválido no editor.
-
-Ambientes com WP-CLI nativo (Studio Code) lidam melhor com isso porque
-podem rodar `wp post update` que deixa o WP reprocessar o bloco.
-Ambientes sem WP-CLI precisam de mais cuidado na construção do `post_content`.
+**`apply-content` é a skill mais delicada.**
+O `post_content` do WP contém o texto em dois lugares: no atributo JSON do bloco e no HTML renderizado. Ambos precisam ser atualizados e precisam bater. Ambientes com WP-CLI nativo lidam bem porque o WP reprocessa o bloco na atualização. Ambientes sem WP-CLI exigem mais cuidado na construção do `post_content` final.
 
 **O schema não cobre imagens.**
-Alt text de imagens está nos slots (`image_alt`), mas as imagens em si
-(upload, troca de foto) não são gerenciadas por este módulo.
+Alt text está nos slots (`image_alt`), mas upload e troca de imagens ficam fora do escopo deste módulo.
 
 **O schema é por layout, não por tema.**
-Se dois temas diferentes implementam a mesma estrutura de página
-(hero + problem + benefits + cta), o mesmo schema serve para ambos.
-Se um tema tem um layout completamente diferente, um novo schema precisa ser gerado.
-
----
-
-## Resumo em uma linha por ambiente
-
-| Ambiente | Como usar |
-|----------|-----------|
-| **Studio Code** | Referencie `FORMAT.md` + `SKILLS.md` no pedido. WP-CLI é nativo. |
-| **Cursor AI** | `@mention` os dois arquivos no chat. Fornecer caminho do WP para WP-CLI. |
-| **Claude Code** | Leia os dois arquivos no prompt. Igual ao Cursor. |
-| **Claude.ai / ChatGPT** | Cole `FORMAT.md` + output do WP-CLI manualmente. Aplique o resultado via terminal. |
+Se dois temas diferentes implementam a mesma estrutura de página, o mesmo schema serve para ambos.

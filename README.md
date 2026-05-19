@@ -1,147 +1,146 @@
 # wp-content-schema
 
-**A content modeling protocol for WordPress block themes.**  
-Extract layout-aware content schemas from Gutenberg pages, generate copy with any AI assistant, apply it back — preserving block structure.
+**Um protocolo de modelagem de conteúdo para temas de blocos WordPress.**
+Extrai schemas de conteúdo com consciência de layout de páginas Gutenberg, gera copy com qualquer assistente de IA, e aplica o resultado de volta — preservando a estrutura de blocos.
 
-> Built while developing the [GutenLab](https://github.com/silvaitamar) workflow for automated block theme implementation. Starts as a manual tool. Evolves toward an autonomous agent.
-
----
-
-## The problem
-
-You have a custom WordPress block theme — a landing page, an institutional site, a product page. The layout is done. Now you need content that fits it.
-
-Existing AI tools for WordPress fall into two categories:
-
-- **AI content writers** (GetGenie, AI Engine, Jetpack AI) — generate free-form text inside the editor. They don't know the text they're writing is a hero headline with a 22-character limit, or a bento grid that requires exactly 4 cards.
-- **AI website builders** (Starter Templates, Elementor AI) — generate layout + content together, once, at site creation. You can't take a custom layout and populate it. Not iterable, not portable, vendor lock-in.
-
-Neither understands **layout constraints**. Neither works with your custom layout. Neither is portable across AI assistants.
-
-## The solution
-
-A two-file protocol per layout:
-
-| File | What it is | Who reads it |
-|------|-----------|-------------|
-| `schema/<layout>.md` | Template with `{{slots}}` + constraints in frontmatter | Any AI assistant |
-| `instances/<site>-<page>.md` | Schema filled with the current page content | Human reviewer / AI assistant |
-
-The **schema** defines what fits in each space. The **instance** is what's there now.
-
-Any AI assistant that can read Markdown can use this protocol. No plugins required to generate content. No vendor lock-in.
+> Desenvolvido durante a construção do workflow [GutenLab](https://github.com/silvaitamar) para implementação automatizada de block themes. Começa como ferramenta manual. Evolui para agente autônomo.
 
 ---
 
-## How it works
+## O problema
+
+Você tem um tema de blocos WordPress customizado — uma landing page, um site institucional, uma página de produto. O layout está pronto. Agora você precisa de conteúdo que caiba nele.
+
+As ferramentas de IA para WordPress existentes se dividem em dois grupos:
+
+- **Geradores de conteúdo com IA** (GetGenie, AI Engine, Jetpack AI) — geram texto livre dentro do editor. Não sabem que o texto que estão escrevendo é um headline de hero com limite de 22 caracteres, ou um bento grid que exige exatamente 4 cards.
+- **Construtores de sites com IA** (Starter Templates, Elementor AI) — geram layout + conteúdo juntos, de uma vez, na criação do site. Você não pode pegar um layout customizado e populá-lo. Não é iterável, não é portável, vendor lock-in total.
+
+Nenhum entende os **constraints do layout**. Nenhum funciona com o seu layout customizado. Nenhum é portável entre assistentes de IA.
+
+## A solução
+
+Um protocolo de dois arquivos por layout:
+
+| Arquivo | O que é | Quem lê |
+|---------|---------|---------|
+| `schema/<layout>.md` | Template com `{{slots}}` vazios + constraints no frontmatter | Qualquer assistente de IA |
+| `instances/<site>-<pagina>.md` | Schema preenchido com o conteúdo atual da página | Humano revisando / assistente de IA |
+
+O **schema** define o que cabe em cada espaço. A **instância** é o que está lá agora.
+
+Qualquer assistente de IA que leia Markdown consegue usar este protocolo. Nenhum plugin necessário para gerar conteúdo. Sem vendor lock-in.
+
+---
+
+## Como funciona
 
 ```
-1. Export                    2. Generate                  3. Apply
-─────────────────────        ─────────────────────────    ──────────────────────
-Read page post_content  →    Pass instance.md + business  →  AI fills {{slots}}
-Map text to slots            briefing to any LLM              respecting constraints
-Write instance.md            Claude, GPT, Cursor, etc.       Apply back via WP-CLI
+1. Exportar                      2. Gerar                       3. Aplicar
+────────────────────────         ──────────────────────────     ────────────────────────
+Ler post_content da página  →    Passar instância.md +      →   IA preenche {{slots}}
+Mapear texto nos slots           briefing do negócio             respeitando constraints
+Escrever instances/*.md          para qualquer LLM               Aplicar via WP-CLI
 ```
 
-### Step 1 — Export a page as Content Schema
+### Passo 1 — Exportar uma página como Content Schema
 
-Using Studio Code (or any environment with WP-CLI access):
-
-```
-"Read docs/FORMAT.md and docs/SKILLS.md.
- Export the content of page ID 5 as a Content Schema."
-```
-
-Output: `instances/my-site-home.md` with all text slots filled.
-
-### Step 2 — Generate new copy
-
-Take `instances/my-site-home.md` to any AI assistant with your business briefing:
+Usando o Studio Code (ou qualquer ambiente com acesso ao WP-CLI):
 
 ```
-This is a Content Schema for a WordPress landing page.
-The slots contain the current content.
-
-My business: [describe your business]
-Product: [what you're offering]  
-Audience: [who your ideal customer is]
-Tone: [formal / conversational / technical]
-Key differentiators: [what makes your product unique]
-
-Rewrite the content for my business. Respect the constraints
-in the frontmatter (max_chars, count, style). Report any
-violations before returning.
+"Leia docs/FORMAT.md e docs/SKILLS.md.
+ Exporte o conteúdo da página ID 5 como Content Schema."
 ```
 
-### Step 3 — Apply the result
+Resultado: `instances/meu-site-home.md` com todos os slots de texto preenchidos.
 
-Back in your coding environment:
+### Passo 2 — Gerar nova copy
+
+Leve `instances/meu-site-home.md` para qualquer assistente de IA com o briefing do seu negócio:
 
 ```
-"Apply the content from instances/my-site-home.md to page ID 5.
- Validate constraints and preserve block structure."
+Este é um Content Schema para uma landing page WordPress.
+Os slots contêm o conteúdo atual.
+
+Meu negócio: [descreva seu negócio]
+Produto: [o que está sendo oferecido]
+Público: [quem é o cliente ideal]
+Tom: [formal / conversacional / técnico]
+Diferenciais: [o que torna seu produto único]
+
+Reescreva o conteúdo para o meu negócio. Respeite os constraints
+do frontmatter (max_chars, count, style). Reporte violações
+antes de devolver.
+```
+
+### Passo 3 — Aplicar o resultado
+
+De volta ao seu ambiente de desenvolvimento:
+
+```
+"Aplique o conteúdo de instances/meu-site-home.md na página ID 5.
+ Valide os constraints e preserve a estrutura de blocos."
 ```
 
 ---
 
-## Quick start
+## Início rápido
 
-### Prerequisites
+### Pré-requisitos
 
-- WordPress site with WP-CLI access
-- Any AI assistant (Claude, GPT-4, Cursor AI, Claude Code, Studio Code)
+- Site WordPress com acesso ao WP-CLI
+- Qualquer assistente de IA (Claude, GPT-4, Cursor AI, Claude Code, Studio Code)
 
-### Installation
+### Instalação
 
 ```bash
-# Clone into your project's .gutenlab directory (or anywhere you prefer)
+# Clone na pasta .gutenlab do seu projeto (ou onde preferir)
 git clone https://github.com/silvaitamar/wp-content-schema.git
 
-# Or copy the files you need
-cp docs/FORMAT.md docs/SKILLS.md your-project/
+# Ou copie apenas os arquivos necessários
+cp docs/FORMAT.md docs/SKILLS.md seu-projeto/
 ```
 
-No WordPress plugin to install. No API keys. No configuration.
+Nenhum plugin WordPress para instalar. Nenhuma chave de API. Nenhuma configuração.
 
-### Export your first schema
+### Exportar seu primeiro schema
 
 ```bash
-# Get your page content
-wp post get 5 --field=post_content > /tmp/page-content.html
+# Pegar o conteúdo da página
+wp post get 5 --field=post_content > /tmp/conteudo-pagina.html
 
-# Then pass it to your AI assistant along with FORMAT.md and SKILLS.md
-# The assistant will generate instances/<your-site>-<page>.md
+# Depois passe para o seu assistente de IA junto com FORMAT.md e SKILLS.md
+# O assistente vai gerar instances/<seu-site>-<pagina>.md
 ```
 
 ---
 
-## File structure
+## Estrutura de arquivos
 
 ```
 wp-content-schema/
-├── README.md                          ← you are here
+├── README.md                          ← você está aqui
 ├── LICENSE
 ├── docs/
-│   ├── FORMAT.md                      ← content schema format specification
-│   ├── SKILLS.md                      ← export and apply operations
-│   ├── PORTABILITY.md                 ← how to use in any environment
-│   └── MARKET-RESEARCH.md             ← landscape analysis (2026-05)
+│   ├── FORMAT.md                      ← especificação do formato Content Schema
+│   ├── SKILLS.md                      ← operações de exportação e aplicação
+│   └── PORTABILITY.md                 ← como usar em qualquer ambiente
 ├── schema/
-│   └── single-product-lead-capture.md ← reusable layout template (slots empty)
+│   └── single-product-lead-capture.md ← template reutilizável (slots vazios)
 ├── instances/
-│   └── .gitkeep                       ← your filled instances go here (gitignored)
+│   └── .gitkeep                       ← suas instâncias ficam aqui (no .gitignore)
 ├── src/
-│   └── (future: PHP helper, WP-CLI command, plugin scaffold)
+│   └── README.md                      ← roadmap: WP-CLI command, plugin
 └── examples/
     └── ia-wordpress/
-        └── home.md                    ← real-world example instance
+        └── home.md                    ← exemplo real de instância preenchida
 ```
 
 ---
 
-## Format overview
+## Visão geral do formato
 
-Each schema file has a YAML frontmatter defining slot constraints and a Markdown body with `{{slot}}` placeholders:
+Cada arquivo de schema tem um frontmatter YAML definindo os constraints dos slots e um body Markdown com placeholders `{{slot}}`:
 
 ```markdown
 ---
@@ -149,7 +148,7 @@ schema: content-schema/v1
 layout: single-product-lead-capture
 sections:
   hero:
-    role: "Above the fold. Single goal: email capture."
+    role: "Primeira dobra. Objetivo único: captura de e-mail."
     slots:
       headline_l1: { type: text, max_chars: 22, style: uppercase-noun, required: true }
       headline_l2: { type: text, max_chars: 22, style: uppercase-noun, required: true }
@@ -159,69 +158,66 @@ sections:
 ---
 
 ## hero
-> Above the fold. Value proposition in under 5 seconds.
+> Primeira dobra. Proposta de valor em menos de 5 segundos.
 
 **headline** `{{headline_l1}}` / `{{headline_l2}}` / `{{headline_l3}}`
 **description** `{{description}}`
 **cta_label** `{{cta_label}}`
 ```
 
-Full specification in [`docs/FORMAT.md`](docs/FORMAT.md).
+Especificação completa em [`docs/FORMAT.md`](docs/FORMAT.md).
 
 ---
 
-## Available schemas
+## Schemas disponíveis
 
-| Schema | Layout description | Sections |
-|--------|--------------------|----------|
-| [`single-product-lead-capture`](schema/single-product-lead-capture.md) | Single product landing page with email capture | Hero, Problem, Benefits (bento), Contents, Author, CTA |
+| Schema | Descrição do layout | Seções |
+|--------|--------------------|--------|
+| [`single-product-lead-capture`](schema/single-product-lead-capture.md) | Landing page de produto único com captura de e-mail | Hero, Problem, Benefits (bento), Contents, Author, CTA |
 
-**Want to contribute a schema for a different layout?** See [Contributing](#contributing).
+**Quer contribuir com um schema para um layout diferente?** Veja [Como contribuir](#como-contribuir).
 
 ---
 
-## Environments
+## Ambientes suportados
 
-| Environment | How to use |
-|-------------|-----------|
-| **WP Studio Code** | Reference `docs/FORMAT.md` + `docs/SKILLS.md` in your request. WP-CLI is native. |
-| **Cursor AI** | `@mention` both docs files. Provide WP path for WP-CLI commands. |
-| **Claude Code** | Read both docs files at the start of each session. |
-| **Claude.ai / ChatGPT** | Paste `FORMAT.md` content + WP-CLI output manually. Apply result via terminal. |
+| Ambiente | Como usar |
+|----------|-----------|
+| **WP Studio Code** | Referencie `docs/FORMAT.md` + `docs/SKILLS.md` no pedido. WP-CLI é nativo. |
+| **Cursor AI** | `@mention` nos dois arquivos de docs. Forneça o caminho do WP para os comandos WP-CLI. |
+| **Claude Code** | Leia os dois arquivos de docs no início de cada sessão. |
+| **Claude.ai / ChatGPT** | Cole o conteúdo do `FORMAT.md` + output do WP-CLI manualmente. Aplique o resultado via terminal. |
 
 ---
 
 ## Roadmap
 
-- [x] **v0.1 — Manual protocol** *(current)* — export and apply via AI assistant instructions
-- [ ] **v0.2 — WP-CLI command** — `wp content-schema export <page_id>` and `wp content-schema apply <file>`
-- [ ] **v0.3 — Schema inference** — generate schema from any existing page automatically
-- [ ] **v1.0 — WordPress plugin** — GUI in wp-admin, schema editor, one-click apply with diff preview
+- [x] **v0.1 — Protocolo manual** *(atual)* — exportação e aplicação via instruções para assistente de IA
+- [ ] **v0.2 — WP-CLI command** — `wp content-schema export <page_id>` e `wp content-schema apply <arquivo>`
+- [ ] **v0.3 — Inferência de schema** — gerar schema automaticamente a partir de qualquer página existente
+- [ ] **v1.0 — Plugin WordPress** — interface no wp-admin, editor de schemas, aplicação com preview de diff
 
 ---
 
-## Contributing
+## Como contribuir
 
-Contributions welcome. The most useful contributions right now:
+Contribuições são bem-vindas. Veja [`CONTRIBUTING.md`](CONTRIBUTING.md) para orientações.
 
-- **New schemas** for common layouts (blog homepage, about page, pricing page, WooCommerce product)
-- **Examples** — real-world filled instances showing how the protocol works in practice
-- **Translations** — the format is language-agnostic; examples in other languages help
-
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for guidelines.
-
----
-
-## License
-
-GPL v2 or later — same license as WordPress core.  
-See [`LICENSE`](LICENSE) for the full text.
+As contribuições mais úteis agora:
+- **Novos schemas** para layouts comuns (blog, página institucional, pricing, WooCommerce)
+- **Exemplos reais** — instâncias preenchidas mostrando o protocolo funcionando na prática
+- **Correções** na especificação do `FORMAT.md`
 
 ---
 
-## Author
+## Licença
 
-**Itamar Silva** — Full-stack developer specialized in WordPress, FSE, and block theme architecture.  
-Built as part of the [GutenLab](https://github.com/silvaitamar) project.
+GPL v2 ou posterior — mesma licença do core do WordPress.
+Veja [`LICENSE`](LICENSE) para o texto completo.
 
-[GitHub](https://github.com/silvaitamar) · [WordPress.org](https://profiles.wordpress.org/silvaitamar)
+---
+
+## Autor
+
+**Itamar Silva** — Desenvolvedor full-stack especializado em WordPress, FSE e arquitetura de block themes.
+Desenvolvido como parte do projeto [GutenLab](https://github.com/silvaitamar).

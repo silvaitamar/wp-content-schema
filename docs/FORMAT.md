@@ -1,7 +1,6 @@
 # Content Schema — Especificação do Formato
 
 > Versão: 1.0
-> Este documento define o formato usado em `schema/*.md` e `instances/*.md`.
 
 ---
 
@@ -68,8 +67,6 @@ sections:
 | `url` | Link | `placeholder_ok: true\|false` (aceita `#` como placeholder) |
 
 ### Restrição `style`
-
-Valores predefinidos para o campo `style` em slots de texto:
 
 | Valor | Significado |
 |-------|-------------|
@@ -147,9 +144,6 @@ sections:
       headline_l2: { type: text,      max_chars: 20,  style: uppercase-noun,      required: true }
       headline_l3: { type: multiline, max_chars: 30,  html_em: 1,                 required: true }
       description: { type: paragraph, max_chars: 180, style: sentence,            required: true }
-      bullet_1:    { type: text,      max_chars: 60,  style: sentence,            required: true }
-      bullet_2:    { type: text,      max_chars: 60,  style: sentence,            required: true }
-      bullet_3:    { type: text,      max_chars: 60,  style: sentence,            required: true }
       cta_label:   { type: button_label, max_chars: 25, style: uppercase-imperative, required: true }
 ---
 
@@ -162,9 +156,6 @@ sections:
 > Uma palavra em headline_l3 pode receber `<em>palavra</em>` para destaque visual.
 
 **description** `{{description}}`
-**bullets** `{{bullet_1}}` / `{{bullet_2}}` / `{{bullet_3}}`
-> Exatamente 3 itens. Cada um começa com verbo ou substantivo de benefício.
-
 **cta_label** `{{cta_label}}`
 ```
 
@@ -172,18 +163,20 @@ sections:
 
 ```markdown
 ---
-[mesmo frontmatter do schema]
+schema: content-schema/v1
+layout: single-product-lead-capture
+page_type: landing-page
+language: pt-BR
 instance:
   source_page_id: 5
-  site: ia-wordpress
+  site: meu-site
   exported_at: 2026-05-19
 ---
 
 ## hero
-**badge** `The Future is Here`
+**badge** `O Futuro é Agora`
 **headline** `CRIE SITES` / `PROFISSIONAIS` / `COM <em>IA</em> + WP`
-**description** `Use IA para acelerar o desenvolvimento e construa sobre a plataforma que sustenta mais de 40% da web. O guia definitivo para produtividade extrema.`
-**bullets** `Desenvolvimento 10x mais rápido com prompts otimizados` / `Estruturas de SEO geradas por IA no núcleo do WP` / `Independência de plataformas "fechadas" e caras`
+**description** `Use IA para acelerar o desenvolvimento e construa sobre a plataforma que sustenta mais de 40% da web.`
 **cta_label** `ENTRAR NA LISTA VIP`
 ```
 

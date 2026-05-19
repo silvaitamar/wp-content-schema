@@ -1,23 +1,20 @@
 # Changelog
 
-All notable changes to this project will be documented here.
-Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+Todas as mudanças notáveis neste projeto serão documentadas aqui.
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
 ## [0.1.0] — 2026-05-19
 
-Initial release.
+Versão inicial.
 
-### Added
-- `docs/FORMAT.md` — Content Schema format specification v1
-- `docs/SKILLS.md` — `export-content-schema` and `apply-content` skill descriptions
-- `docs/PORTABILITY.md` — usage guide for Studio Code, Cursor AI, Claude Code, and external assistants
-- `schema/single-product-lead-capture.md` — schema for single-product landing pages with email capture (Hero, Problem, Benefits, Contents, Author, CTA)
-- `examples/ia-wordpress-home.md` — real-world example: landing page for the "IA + WordPress" product
-- `docs/MARKET-RESEARCH.md` — competitive landscape analysis (May 2026)
+### Adicionado
+- `docs/FORMAT.md` — especificação do formato Content Schema v1
+- `docs/SKILLS.md` — descrição das skills `export-content-schema` e `apply-content`
+- `docs/PORTABILITY.md` — guia de uso para Studio Code, Cursor AI, Claude Code e assistentes externos
+- `schema/single-product-lead-capture.md` — schema para landing pages de produto único com captura de e-mail (Hero, Problem, Benefits, Contents, Author, CTA)
+- `examples/ia-wordpress/home.md` — exemplo real: landing page do produto "IA + WordPress"
 
-### Context
-Built as part of the GutenLab workflow for automated WordPress block theme development.
-The protocol emerged from the need to separate content generation from block structure
-when building FSE themes with AI assistance.
+### Contexto
+Desenvolvido como parte do workflow GutenLab para implementação automatizada de block themes WordPress. O protocolo surgiu da necessidade de separar a geração de conteúdo da estrutura de blocos ao construir temas FSE com assistência de IA.

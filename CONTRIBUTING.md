@@ -1,73 +1,66 @@
-# Contributing to wp-content-schema
+# Como contribuir com o wp-content-schema
 
-Thank you for your interest. This project is in early stage — contributions
-that validate, extend, or stress-test the protocol are the most valuable right now.
-
----
-
-## What's most useful today
-
-### 1. New schemas for common layouts
-
-The protocol is only as useful as the schemas available. High-priority layouts:
-
-- `blog-homepage` — featured post, recent posts grid, newsletter signup
-- `about-page` — hero, team, values, history, CTA
-- `pricing-page` — header, plan comparison table, FAQ, CTA
-- `woocommerce-product` — product hero, features, reviews, add-to-cart
-- `portfolio-item` — project overview, challenge, solution, results, CTA
-
-To contribute a schema:
-
-1. Fork the repository
-2. Create `schema/<layout-slug>.md` following the format in `docs/FORMAT.md`
-3. Add a real-world example in `examples/<your-site>-<page>.md`
-4. Open a pull request with a brief description of the layout
-
-### 2. Real-world examples
-
-Filled instances showing the protocol working on real sites are more convincing
-than any documentation. Sanitize personal data before committing.
-
-File location: `examples/<descriptive-name>.md`
-
-### 3. Corrections and clarifications to FORMAT.md
-
-If you find ambiguity, edge cases, or errors in the format specification,
-open an issue or submit a PR directly.
-
-### 4. Environment-specific instructions
-
-If you've used the protocol with a tool not covered in `docs/PORTABILITY.md`
-(n8n, LangChain, a custom agent, a specific IDE), document it.
+Obrigado pelo interesse. O projeto está em fase inicial — contribuições que validem, ampliem ou testem o protocolo são as mais valiosas agora.
 
 ---
 
-## Format rules for schemas
+## O que é mais útil hoje
 
-- Use `content-schema/v1` in the frontmatter `schema` field
-- Every slot must have `type`, `required`, and at least one constraint
-- Include a `role` string for every section — it's what teaches the AI assistant
-  what the section is for
-- Notes in the body (blockquotes `>`) should explain *why* a constraint exists,
-  not just *what* it is
+### 1. Novos schemas para layouts comuns
+
+O protocolo só é útil se houver schemas disponíveis. Layouts prioritários:
+
+- `blog-homepage` — post em destaque, grid de posts recentes, newsletter
+- `about-page` — hero, equipe, valores, história, CTA
+- `pricing-page` — header, tabela de planos, FAQ, CTA
+- `woocommerce-product` — hero do produto, features, avaliações, add-to-cart
+- `portfolio-item` — visão geral do projeto, desafio, solução, resultados, CTA
+
+Para contribuir com um schema:
+
+1. Faça um fork do repositório
+2. Crie `schema/<layout-slug>.md` seguindo o formato em `docs/FORMAT.md`
+3. Adicione um exemplo real em `examples/<nome-descritivo>.md`
+4. Abra um pull request com uma breve descrição do layout
+
+### 2. Exemplos do mundo real
+
+Instâncias preenchidas mostrando o protocolo funcionando em sites reais são mais convincentes do que qualquer documentação. Sanitize dados pessoais antes de commitar.
+
+Localização do arquivo: `examples/<nome-descritivo>.md`
+
+### 3. Correções e esclarecimentos no FORMAT.md
+
+Se encontrar ambiguidade, casos de borda ou erros na especificação do formato, abra uma issue ou envie um PR diretamente.
+
+### 4. Instruções para outros ambientes
+
+Se você usou o protocolo com uma ferramenta não coberta em `docs/PORTABILITY.md` (n8n, LangChain, um agente customizado, uma IDE específica), documente.
 
 ---
 
-## Opening issues
+## Regras de formato para schemas
 
-Use issues for:
-- Bugs in the format specification (ambiguous rules, contradictions)
-- Requests for new slot types or constraint types
-- Questions about using the protocol in a specific environment
-
-Not suitable for issues:
-- "Generate a schema for my site" — that's a use case, not a bug
-- General WordPress questions
+- Use `content-schema/v1` no campo `schema` do frontmatter
+- Todo slot deve ter `type`, `required` e pelo menos um constraint
+- Inclua uma string `role` para cada seção — é o que ensina o assistente de IA qual é o papel da seção
+- Notas no body (blockquotes `>`) devem explicar *por que* um constraint existe, não apenas *o que* ele é
 
 ---
 
-## Code of conduct
+## Abrindo issues
 
-Be direct and specific. This is a technical project — precision matters more than politeness.
-That said, be respectful of people's time when reviewing contributions.
+Use issues para:
+- Bugs na especificação do formato (regras ambíguas, contradições)
+- Solicitações de novos tipos de slot ou de constraint
+- Dúvidas sobre uso do protocolo em um ambiente específico
+
+Não é adequado para issues:
+- "Gere um schema para o meu site" — isso é um caso de uso, não um bug
+- Dúvidas gerais sobre WordPress
+
+---
+
+## Conduta
+
+Seja direto e específico. Este é um projeto técnico — precisão importa mais que formalidade. Dito isso, respeite o tempo das pessoas ao revisar contribuições.

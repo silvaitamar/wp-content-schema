@@ -1,53 +1,51 @@
 # src/
 
-Future home of programmatic implementations of the Content Schema protocol.
+Futuro espaço para implementações programáticas do protocolo Content Schema.
 
-## Planned
+## Planejado
 
-### v0.2 — WP-CLI command package
+### v0.2 — WP-CLI command
 
-A Composer package registering two WP-CLI commands:
+Pacote Composer que registra dois comandos WP-CLI:
 
 ```bash
-# Export a page as Content Schema
-wp content-schema export <page_id> [--layout=<layout>] [--output=<file>]
+# Exportar uma página como Content Schema
+wp content-schema export <page_id> [--layout=<layout>] [--output=<arquivo>]
 
-# Apply a filled instance back to a page
-wp content-schema apply <file> [--page_id=<id>] [--dry-run] [--diff]
+# Aplicar uma instância preenchida de volta na página
+wp content-schema apply <arquivo> [--page_id=<id>] [--dry-run] [--diff]
 ```
 
-**`export` behavior:**
-1. Read `post_content` of the given page
-2. Detect or receive the layout slug
-3. Load the corresponding schema from `schema/<layout>.md`
-4. Map each text node in the block tree to its slot
-5. Write the filled instance to `--output` (default: `instances/<site>-<slug>.md`)
+**Comportamento do `export`:**
+1. Ler o `post_content` da página indicada
+2. Detectar ou receber o slug do layout
+3. Carregar o schema correspondente de `schema/<layout>.md`
+4. Mapear cada nó de texto na árvore de blocos para seu slot
+5. Gravar a instância preenchida em `--output` (padrão: `instances/<site>-<slug>.md`)
 
-**`apply` behavior:**
-1. Parse the filled instance slot by slot
-2. Load the current `post_content`
-3. Validate each slot against frontmatter constraints — report violations
-4. Substitute text in the block tree (both JSON attrs and rendered HTML)
-5. Update the post via `wp post update`
-6. Optionally show a `--diff` of what changed
+**Comportamento do `apply`:**
+1. Parsear a instância preenchida slot a slot
+2. Carregar o `post_content` atual
+3. Validar cada slot contra os constraints do frontmatter — reportar violações
+4. Substituir o texto na árvore de blocos (atributos JSON e HTML renderizado)
+5. Atualizar o post via `wp post update`
+6. Opcionalmente exibir um `--diff` do que mudou
 
-### v1.0 — WordPress plugin
+### v1.0 — Plugin WordPress
 
-A lightweight plugin adding:
-- WP-Admin screen: Schema Manager (list schemas, edit slots, view instances)
-- Block sidebar integration: "Content Schema" panel showing the slot for the selected block
-- One-click export / apply with diff preview before publishing
-- REST API endpoint for headless use
+Plugin leve adicionando:
+- Tela no wp-admin: Gerenciador de Schemas (listar schemas, editar slots, visualizar instâncias)
+- Integração na sidebar de blocos: painel "Content Schema" mostrando o slot do bloco selecionado
+- Exportação e aplicação com um clique, com preview de diff antes de publicar
+- Endpoint REST para uso headless
 
 ---
 
-## Contributing code
+## Contribuindo com código
 
-If you want to start on the WP-CLI package before the official implementation,
-open an issue to coordinate. The interface above is the target API — implementation
-details are open for discussion.
+Se quiser começar o pacote WP-CLI antes da implementação oficial, abra uma issue para alinhar. A interface acima é a API alvo — detalhes de implementação estão abertos para discussão.
 
-Requirements for any code contribution to `src/`:
+Requisitos para qualquer contribuição de código em `src/`:
 - PHP 7.4+
-- WordPress coding standards (WPCS)
-- No external dependencies beyond WP core and WP-CLI framework
+- WordPress Coding Standards (WPCS)
+- Sem dependências externas além do core do WP e do framework WP-CLI
