@@ -30,8 +30,29 @@ O assistente vai:
 1. Ler o `post_content` via `wp post get <id> --field=post_content`
 2. Ler `parts/header.html` e `parts/footer.html` se relevante
 3. Verificar se existe `schema/<layout>.md`
-4. Gerar `instances/<site>-<slug>.md` com os slots preenchidos
-5. Se o schema do layout não existir, gerar também `schema/<layout>.md`
+4a. **Schema existe** — usar os slots e constraints definidos para preencher a instância
+4b. **Schema não existe** — inferir o schema a partir do `post_content` (ver abaixo) e criar `schema/<layout>.md`
+5. Gerar `instances/<site>-<slug>.md` com os slots preenchidos
+
+### Inferência de schema (quando não existe)
+
+Quando não existe schema para o layout da página, o assistente deve:
+
+1. **Identificar seções** pelos atributos dos blocos `core/group` com `tagName:"section"` — o `ariaLabel` vira o `role` da seção
+2. **Mapear slots** — cada elemento de texto vira um slot tipado:
+   - `core/heading level:1` → `type: text, style: uppercase-noun` (ou o estilo dominante)
+   - `core/paragraph` → `type: paragraph` ou `type: text` dependendo do tamanho
+   - `core/list` → `type: list, count: N` onde N é o número de itens atual
+   - `core/button` → `type: button_label, style: uppercase-imperative`
+   - Campo de formulário placeholder → `type: text`
+3. **Definir constraints** a partir do conteúdo existente:
+   - `max_chars` → tamanho do texto atual + 20% de folga (arredondado para cima)
+   - `count` → quantidade exata de itens na lista ou grid
+   - `html_em` → número de `<em>` presentes no texto atual
+   - `style` → inferido pelo padrão visual (texto em maiúsculas → `uppercase-noun`, etc.)
+4. **Nomear o layout** — se não for informado, derivar das seções presentes (ex: hero + problem + cta → `single-product-lead-capture`)
+
+> **Importante:** o schema inferido automaticamente deve ser revisado. O assistente usa o conteúdo atual como referência, mas os constraints ideais dependem do layout visual. Revise especialmente `max_chars` de headlines e `count` de listas antes de usar o schema como template reutilizável.
 
 ### Inputs
 
